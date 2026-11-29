@@ -91,8 +91,15 @@ export function createPhysics() {
     const g = gravity * dt * dt;
     for (const p of particles) {
       if (p.pinned || p.invMass === 0) continue;
-      const vx = (p.x - p.px) * 0.995;
-      const vy = (p.y - p.py) * 0.995;
+      let vx = (p.x - p.px) * 0.995;
+      let vy = (p.y - p.py) * 0.995;
+      // Settle: a nearly-still particle is at rest, not creeping.
+      // Zero a tiny velocity instead of letting the solver's
+      // per-step bias accumulate it into a slow lean. Fast objects
+      // (boulder, cart, a falling ball) are far above this
+      // threshold, and a dragged particle is moved by position,
+      // not velocity, so neither is affected.
+      if (vx * vx + vy * vy < 0.0225) { vx = 0; vy = 0; }
       p.px = p.x;
       p.py = p.y;
       p.x += vx;
