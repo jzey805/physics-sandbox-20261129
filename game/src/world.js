@@ -16,8 +16,30 @@ export function createWorld(physics, random) {
     dominoDown: 0,
     dominoTotal: 5,
     message: '',
+    // Juice: score and celebration pop, plus visual-only debris.
+    // Debris is not physics (no bodies, no network): wood chips
+    // that fly out when a beam snaps, then fall and fade.
+    score: 0,
+    pop: '',
+    popStep: -9999,
+    step: 0,
+    won: false,
+    debris: [],
   };
   const targets = [];
+
+  // Wood chips from a snapped beam. Fixed velocity offsets, no
+  // Math.random, so a staged shot renders byte-identical.
+  const DEBRIS_V = [
+    [-3.2, -5.5], [3.4, -5.0], [-2.0, -3.2], [2.2, -3.6],
+    [-4.4, -1.6], [4.6, -1.8], [-1.2, -6.4], [1.4, -6.0],
+  ];
+  function spawnDebris(x, y) {
+    for (const [vx, vy] of DEBRIS_V) {
+      state.debris.push({ x, y, vx, vy, life: 45, size: 5, rot: 0, vr: 0.2 });
+    }
+    if (state.debris.length > 120) state.debris.splice(0, state.debris.length - 120);
+  }
 
   function countParts() {
     state.parts = physics.bodies.length;
@@ -178,6 +200,10 @@ export function createWorld(physics, random) {
     state.towerCount = 0;
     state.dominoDown = 0;
     state.message = '';
+    state.pop = '';
+    state.won = false;
+    state.debris.length = 0;
+    // Score keeps accumulating across challenges in a session.
     // Static ground: left cliff, right cliff, river bed (low, so a
     // dropped cart sinks and the failure is visible).
     physics.solids.length = 0;
@@ -227,6 +253,17 @@ export function createWorld(physics, random) {
   }
 
   function update() {
+    state.step++;
+    // Debris: visual only — fall, fade, and drop out.
+    for (let i = state.debris.length - 1; i >= 0; i--) {
+      const d = state.debris[i];
+      d.vy += 0.27;
+      d.x += d.vx;
+      d.y += d.vy;
+      d.rot += d.vr;
+      d.life--;
+      if (d.life <= 0 || d.y > 840) state.debris.splice(i, 1);
+    }
     // Challenge progress, recomputed every frame from the world.
     if (state.challenge === 'tower') {
       let n = 0;
@@ -274,6 +311,14 @@ export function createWorld(physics, random) {
         }
       }
     }
+    // First win of this challenge: +100 score and a big pop.
+    // The win messages are the ones the challenges set above.
+    if (!state.won && /TOWER BUILT|ALL 5 DOMINOES|CART CROSSED/.test(state.message)) {
+      state.won = true;
+      state.score += 100;
+      state.pop = state.message;
+      state.popStep = state.step;
+    }
     // Heaviest beam load seen, for the score line.
     let load = 0;
     for (const c of physics.constraints) {
@@ -286,5 +331,6 @@ export function createWorld(physics, random) {
     state, targets,
     addBeam, addBox, addBall, addWheel, addRope, addCart,
     reset, presetBridge, presetTower, presetDomino, update, countParts,
+    spawnDebris,
   };
 }
