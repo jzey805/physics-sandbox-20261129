@@ -155,6 +155,32 @@ export function createRenderer(canvas) {
   function draw(state, ghost, challenge) {
     drawBackground();
     for (const body of state.bodies) drawBody(body);
+    // Debris: wood chips from snapped beams, fading as they fall.
+    if (state.debris) {
+      for (const d of state.debris) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, d.life / 45);
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.rot);
+        ctx.fillStyle = '#8a5a2a';
+        ctx.fillRect(-d.size / 2, -d.size / 4, d.size, d.size / 2);
+        ctx.restore();
+      }
+    }
+    // Win pop: big centred text for 3 seconds after a win.
+    if (state.pop && state.step - state.popStep < 180) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - (state.step - state.popStep - 120) / 60);
+      ctx.fillStyle = '#ffe27a';
+      ctx.strokeStyle = 'rgba(20,30,40,0.8)';
+      ctx.lineWidth = 6;
+      ctx.font = 'bold 40px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeText(state.pop, 640, 280);
+      ctx.fillText(state.pop, 640, 280);
+      ctx.restore();
+      ctx.textAlign = 'left';
+    }
     // Drag ghost: what the beam / plank / rope will become.
     if (ghost && ghost.active) {
       ctx.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -169,7 +195,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = '#fff';
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(
-      `Parts: ${state.parts}   Broken beams: ${state.brokenBeams}   Max beam load: ${Math.round(state.maxLoad * 100)}%   Challenge: ${challenge}`,
+      `Score: ${state.score ?? 0}   Parts: ${state.parts}   Broken beams: ${state.brokenBeams}   Max beam load: ${Math.round(state.maxLoad * 100)}%   Challenge: ${challenge}`,
       24, WORLD_H - 26,
     );
     if (state.message) {
