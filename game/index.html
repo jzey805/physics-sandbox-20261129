@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topple Yard — build it, drop it, break it</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #22303c; font-family: system-ui, sans-serif; }
+  #toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 8px 10px; background: rgba(20, 30, 40, 0.92); color: #fff;
+  }
+  #toolbar h1 { font-size: 17px; margin: 0 10px 0 0; white-space: nowrap; }
+  #toolbar h1 span { color: #ffd94d; }
+  #toolbar button {
+    font: 600 13px/1 system-ui, sans-serif; color: #fff;
+    background: #3a4a5a; border: 1px solid #5a6b7d; border-radius: 6px;
+    padding: 8px 10px; cursor: pointer;
+  }
+  #toolbar button:hover { background: #4a5d70; }
+  #toolbar button.active { background: #d6452e; border-color: #ff8a70; }
+  #toolbar button.go { background: #2e7d4f; border-color: #5ec98a; }
+  #toolbar .sep { width: 1px; height: 24px; background: #5a6b7d; margin: 0 4px; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #help {
+    position: fixed; right: 10px; bottom: 10px; z-index: 2; max-width: 300px;
+    background: rgba(20, 30, 40, 0.78); color: #e8eef4; font-size: 12px;
+    line-height: 1.5; padding: 8px 10px; border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="toolbar" role="toolbar" aria-label="Build and spawn toolbar">
+  <h1>TOPPLE <span>YARD</span></h1>
+  <button data-tool="beam" class="active" title="Drag to place a wooden beam (1)">🪵 Beam</button>
+  <button data-tool="plank" title="Drag to place a heavy plank (2)">▬ Plank</button>
+  <button data-tool="ball" title="Click to drop a boulder (3)">🪨 Ball</button>
+  <button data-tool="box" title="Click to drop a crate (4)">📦 Box</button>
+  <button data-tool="wheel" title="Click to drop a wheel (5)">🛞 Wheel</button>
+  <button data-tool="rope" title="Drag to hang a rope (6)">🪢 Rope</button>
+  <button data-tool="grab" title="Drag parts around, throw them (7)">✋ Grab</button>
+  <button data-tool="erase" title="Click a part to remove it (8)">🧽 Erase</button>
+  <button data-tool="boom" title="Click to blast everything nearby (9)">💥 Boom</button>
+  <span class="sep"></span>
+  <button data-action="cart" class="go" title="Send the cart across your bridge">🚗 Send Cart</button>
+  <button data-action="play" title="Resume (Space)">▶ Play</button>
+  <button data-action="pause" title="Pause (P)">⏸ Pause</button>
+  <button data-action="gravity" title="Switch Earth / Moon gravity">🌍 Earth gravity</button>
+  <button data-action="clear" title="Clear and restart the bridge challenge">↺ Clear</button>
+  <button data-action="sound" title="Toggle sound">🔊 Sound on</button>
+  <span class="sep"></span>
+  <button data-action="challenge-bridge">🌉 Bridge</button>
+  <button data-action="challenge-tower">🗼 Tower</button>
+  <button data-action="challenge-domino">🎯 Domino</button>
+</div>
+<canvas id="game" width="1280" height="800" aria-label="Topple Yard: a physics sandbox. Build beams, boxes, balls and ropes, then drop a cart across the river."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="help">Drag with the Beam tool to build. Beams snap and turn red when overloaded. Bridge the river, stack 8 crates with 4 above the yellow line, or knock all 5 gold dominoes down. Space pauses, P pauses, 1–9 pick tools.</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
