@@ -13,16 +13,25 @@ function stepN(physics, world, n) {
   }
 }
 
-function buildBridge(world, physics, cartX) {
+function buildBridge(world, physics, cartX, singleSpan) {
   world.presetBridge(cartX);
   // A bridge of beams across the gap. The truss goes UNDER the
   // deck, so the cart has a clear road over it: deck segments on
   // top, a V and a post underneath. Beams share joints, so the
   // truss holds together instead of sagging apart.
+  // singleSpan: one deck beam end to end instead of four short
+  // ones. The cart's wheels catch on the joints between short
+  // deck beams and pitch the cart forward, so a shot that needs
+  // the cart level mid-bridge uses one long deck beam (it looks
+  // the same: the beams are collinear).
   const y = GROUND_Y - 4;
-  const xs = [GAP_LEFT, 580, 640, 700, GAP_RIGHT];
-  for (let i = 0; i < xs.length - 1; i++) {
-    world.addBeam(xs[i], y, xs[i + 1], y);
+  if (singleSpan) {
+    world.addBeam(GAP_LEFT, y, GAP_RIGHT, y);
+  } else {
+    const xs = [GAP_LEFT, 580, 640, 700, GAP_RIGHT];
+    for (let i = 0; i < xs.length - 1; i++) {
+      world.addBeam(xs[i], y, xs[i + 1], y);
+    }
   }
   world.addBeam(580, y, 640, y + 36);
   world.addBeam(700, y, 640, y + 36);
@@ -41,20 +50,28 @@ function driveCart(physics, speed) {
 
 export function stageShot(name, world, physics) {
   if (name === 'cover') {
-    // The cover: a bridge mid-collapse, the cart halfway across it,
-    // a boulder in the air above the river.
+    // The cover: a bridge mid-explosion. A blast under the deck
+    // buckles it upward and throws the cart into the air above
+    // the river, with a boulder falling in from above. The cart
+    // starts on the deck (not the cliff) so the blast, not the
+    // cliff-to-deck step, is what launches it.
     buildBridge(world, physics, 560);
     driveCart(physics, 2.2);
     world.addBall(640, 420, 34);
     world.addBall(880, 300, 22);
-    stepN(physics, world, 55);
+    physics.explode(640, 790, 200, 30);
+    stepN(physics, world, 25);
     world.state.message = 'TOPPLE YARD — build it, drop it, break it.';
     return;
   }
   if (name === 'bridge') {
-    // The cart crossing a finished bridge.
-    buildBridge(world, physics, 480);
-    driveCart(physics, 2.0);
+    // The cart crossing a finished bridge, level and mid-span.
+    // The cart starts on the deck (not the cliff): driving off
+    // the cliff edge pitches it forward, and the joints between
+    // short deck beams catch the wheels, so this shot uses one
+    // long deck beam and a cart that starts on it.
+    buildBridge(world, physics, 560, true);
+    driveCart(physics, 2.2);
     stepN(physics, world, 40);
     world.state.message = 'The bridge held — the cart is crossing!';
     return;
