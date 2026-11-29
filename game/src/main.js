@@ -35,6 +35,11 @@ function view() {
     brokenBeams: world.state.brokenBeams,
     maxLoad: world.state.maxLoad,
     message: world.state.message,
+    score: world.state.score,
+    pop: world.state.pop,
+    popStep: world.state.popStep,
+    step: world.state.step,
+    debris: world.state.debris,
   };
 }
 
@@ -214,6 +219,12 @@ function runGame() {
         const events = physics.step(STEP, { beam: BEAM_BREAK_STRAIN, box: BOX_BREAK_STRAIN });
         if (events.broken.length > 0) {
           world.state.brokenBeams += events.broken.length;
+          // Wood chips fly out of every snapped beam.
+          for (const c of events.broken) {
+            if (c.kind === 'beam') {
+              world.spawnDebris((c.a.x + c.b.x) / 2, (c.a.y + c.b.y) / 2);
+            }
+          }
           audio.crack();
         }
         world.update();
